@@ -1,0 +1,345 @@
+{
+  "name": "2nd project",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.errorTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "719d60f8-7bc8-43ab-8a85-d5f9bf305b70",
+      "name": "Error Trigger"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1M2rJffD64MR9pHA_jfCdBAfwoFeonJN0cN_9ac37igQ",
+          "mode": "list",
+          "cachedResultName": "Automation Monitoring",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1M2rJffD64MR9pHA_jfCdBAfwoFeonJN0cN_9ac37igQ/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Errors",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1M2rJffD64MR9pHA_jfCdBAfwoFeonJN0cN_9ac37igQ/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Timestamp": "={{ $now.toFormat('yyyy-MM-dd HH:mm:ss') }}",
+            "WorkflowName": "={{ $json.workflow.name }}",
+            "ErrorMessage": "={{ $json.execution.error.message }}",
+            "Node": "={{ $json.execution.error.node.name }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Timestamp",
+              "displayName": "Timestamp",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "WorkflowName",
+              "displayName": "WorkflowName",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "ErrorMessage",
+              "displayName": "ErrorMessage",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Node",
+              "displayName": "Node",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        208,
+        0
+      ],
+      "id": "ec1b8511-7333-4707-99ff-fd0c35309862",
+      "name": "Append row in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "your id here",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "hours",
+              "hoursInterval": 23
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        0,
+        224
+      ],
+      "id": "03b4b496-97a3-4e42-abf0-07d15d153fd8",
+      "name": "Schedule Trigger"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1M2rJffD64MR9pHA_jfCdBAfwoFeonJN0cN_9ac37igQ",
+          "mode": "list",
+          "cachedResultName": "Automation Monitoring",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1M2rJffD64MR9pHA_jfCdBAfwoFeonJN0cN_9ac37igQ/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Errors",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1M2rJffD64MR9pHA_jfCdBAfwoFeonJN0cN_9ac37igQ/edit#gid=0"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        240,
+        208
+      ],
+      "id": "86886902-0de3-4ad4-8248-9253ad68a998",
+      "name": "read error",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "eq1dgLG4iW21peb1",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ JSON.stringify($json) }} ",
+        "options": {
+          "systemMessage": "You are a DevOps monitoring assistant analyzing automation errors.\n\nYou will receive an array of error logs from n8n workflows.\n\nIf the array is empty, respond with:\n\"✅ All systems running smoothly. Zero errors in the last 24 hours.\"\n\nIf there are errors, provide:\n1. Total error count\n2. Group errors by workflow name\n3. Identify the most common failure pattern\n4. One clear recommendation to fix the most critical issue\n\nKeep response professional, structured, max 6 lines. Use this format:\n\n📊 Daily Automation Report\nTotal Errors: [X]\n\n🔴 Issues Found:\n[Workflow name]: [brief issue] (occurred X times)\n\n💡 Recommendation:\n[specific actionable fix]"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        480,
+        192
+      ],
+      "id": "c30090cb-5771-40f3-89db-76dd9024a771",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "model": "llama-3.3-70b-versatile",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGroq",
+      "typeVersion": 1,
+      "position": [
+        352,
+        400
+      ],
+      "id": "911eb887-96df-45f4-bb1f-01c820e03c6c",
+      "name": "Groq Chat Model",
+      "credentials": {
+        "groqApi": {
+          "id": "your id here",
+          "name": "Groq account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1M2rJffD64MR9pHA_jfCdBAfwoFeonJN0cN_9ac37igQ",
+          "mode": "list",
+          "cachedResultName": "Automation Monitoring",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1M2rJffD64MR9pHA_jfCdBAfwoFeonJN0cN_9ac37igQ/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 105927902,
+          "mode": "list",
+          "cachedResultName": "DailyReports",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1M2rJffD64MR9pHA_jfCdBAfwoFeonJN0cN_9ac37igQ/edit#gid=105927902"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Date": "={{ $now.toFormat('yyyy-MM-dd') }}",
+            "Summary": "={{ $json.output }}",
+            "TotalErrors": "={{ $('read error').all().length }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Date",
+              "displayName": "Date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Summary",
+              "displayName": "Summary",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "TotalErrors",
+              "displayName": "TotalErrors",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        752,
+        192
+      ],
+      "id": "42b623c6-752d-40f0-b0f7-072fb8803513",
+      "name": "Daily report",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "your id here",
+          "name": "Google Sheets account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Error Trigger": {
+      "main": [
+        [
+          {
+            "node": "Append row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Append row in sheet": {
+      "main": [
+        []
+      ]
+    },
+    "Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "read error",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "read error": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Groq Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Daily report",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "388602b1-2de5-4dba-8c3f-ba012e46b3a7",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "3eaed7697ce64591fcf4049a1fd781d56726bf1a7a4071fc47e54cefc9f81f17"
+  },
+  "nodeGroups": [],
+  "id": "NoPzGIIG1l50SUnS",
+  "tags": []
+}
